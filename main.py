@@ -3,7 +3,7 @@ from arff_reader import load_arff_with_types
 from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
 import os
 from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree, predict, calculate_accuracy
-from pprint import pprint
+from tree_visualization import visualize_tree
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
@@ -11,208 +11,154 @@ soybean_attributes, soybean_data = load_arff("datasets/soybean_modify.arff")
 
 os.makedirs("datasets/processed", exist_ok=True)
 
-def display_dataset_info(name, attributes, data):
+def run_experiment(dataset_name, file_path):
 
     print("\n" + "=" * 50)
-    print("DATASET:", name)
+    print("DATASET:", dataset_name)
     print("=" * 50)
+
+    # 1. LOAD DATASET
+    attributes, attribute_types, data = load_arff_with_types(
+        file_path
+    )
 
     print("\nNumber of attributes:", len(attributes))
     print("Number of records:", len(data))
+    print("Target class:", attributes[-1])
 
-    print("\nAttributes:")
-    for attribute in attributes:
-        print("-", attribute)
+    # 2. PREPROCESSING - DISCRETIZATION
+    processed_data, numeric_attributes = discretize_numeric_attributes(
+        attributes,
+        attribute_types,
+        data
+    )
 
-    print("\nFirst 5 records:")
-    for row in data[:5]:
-        print(row)
+    if numeric_attributes:
+        print("\nNumeric attributes discretized:")
 
-    print("\nLast attribute (target class):", attributes[-1])
+        for attribute in numeric_attributes:
+            print("-", attribute)
 
-    weather_attributes, weather_types, weather_data = load_arff_with_types(
+    else:
+        print("\nNo numeric attributes found.")
+        print("All attributes are already nominal.")
+
+    # 3. SPLIT DATASET INTO TRAINING AND TESTING
+    training_set, testing_set = split_dataset(
+        processed_data,
+        train_ratio=0.7,
+        seed=42
+    )
+
+    print("\nTraining set:", len(training_set), "records")
+    print("Testing set:", len(testing_set), "records")
+
+    print(
+        "Training percentage:",
+        round(len(training_set) / len(data) * 100, 2),
+        "%"
+    )
+
+    print(
+        "Testing percentage:",
+        round(len(testing_set) / len(data) * 100, 2),
+        "%"
+    )
+
+    # 4. SAVE TRAINING AND TESTING FILES
+    os.makedirs("datasets/processed", exist_ok=True)
+
+    training_file = (
+        f"datasets/processed/{dataset_name.lower()}_training.csv"
+    )
+
+    testing_file = (
+        f"datasets/processed/{dataset_name.lower()}_testing.csv"
+    )
+
+    save_dataset(
+        training_file,
+        attributes,
+        training_set
+    )
+
+    save_dataset(
+        testing_file,
+        attributes,
+        testing_set
+    )
+
+    print("\nTraining file saved:", training_file)
+    print("Testing file saved:", testing_file)
+
+    # 5. TRAINING - BUILD DECISION TREE
+    feature_indices = list(range(len(attributes) - 1))
+
+    decision_tree = build_tree(
+        training_set,
+        feature_indices
+    )
+
+    print("\nDecision tree successfully built.")
+
+    if decision_tree["type"] == "node":
+        root_index = decision_tree["attribute"]
+        print("Root attribute:", attributes[root_index])
+
+    else:
+        print("Root is a leaf:", decision_tree["class"])
+
+    # 5.1 VISUALIZE DECISION TREE
+
+    png_path, svg_path = visualize_tree(
+        decision_tree,
+        attributes,
+        file_name=f"{dataset_name.lower()}_tree"
+    )
+
+    print("\nDecision tree visualization saved:")
+    print("PNG:", png_path)
+    print("SVG:", svg_path)
+
+    # 6. TESTING AND EVALUATION
+    accuracy = calculate_accuracy(
+        decision_tree,
+        testing_set
+    )
+
+    correct_predictions = round(
+        accuracy * len(testing_set)
+    )
+
+    print("\n========== MODEL EVALUATION ==========")
+
+    print("Testing records:", len(testing_set))
+
+    print(
+        "Correct predictions:",
+        correct_predictions,
+        "/",
+        len(testing_set)
+    )
+
+    print("Accuracy:", round(accuracy, 6))
+    print("Accuracy (%):", round(accuracy * 100, 2), "%")
+
+    return decision_tree, accuracy
+
+
+# MAIN PROGRAM
+
+if __name__ == "__main__":
+
+    # WEATHER DATASET
+    weather_tree, weather_accuracy = run_experiment(
+        "Weather",
         "datasets/weather.nominal.arff"
     )
 
-    soybean_attributes, soybean_types, soybean_data = load_arff_with_types(
+    # SOYBEAN DATASET
+    soybean_tree, soybean_accuracy = run_experiment(
+        "Soybean",
         "datasets/soybean_modify.arff"
     )
-
-    weather_processed_data, weather_numeric_attributes = (
-        discretize_numeric_attributes(
-            weather_attributes,
-            weather_types,
-            weather_data
-        )
-    )
-
-    soybean_processed_data, soybean_numeric_attributes = (
-        discretize_numeric_attributes(
-            soybean_attributes,
-            soybean_types,
-            soybean_data
-        )
-    )
-
-    print("\n========== DISCRETIZATION RESULTS ==========")
-
-    print("\nWEATHER:")
-    print("Numeric attributes:", weather_numeric_attributes)
-    print("Original first row:", weather_data[0])
-    print("Processed first row:", weather_processed_data[0])
-
-    print("\nSOYBEAN:")
-    print("Numeric attributes:", soybean_numeric_attributes)
-    print("Original first row:", soybean_data[0])
-    print("Processed first row:", soybean_processed_data[0])
-
-    weather_train, weather_test = split_dataset(
-        weather_processed_data
-    )
-
-    save_dataset(
-        "datasets/processed/weather_training.csv",
-        weather_attributes,
-        weather_train
-    )
-
-    save_dataset(
-        "datasets/processed/weather_testing.csv",
-        weather_attributes,
-        weather_test
-    )
-
-    soybean_train, soybean_test = split_dataset(
-        soybean_processed_data
-    )
-
-    save_dataset(
-        "datasets/processed/soybean_training.csv",
-        soybean_attributes,
-        soybean_train
-    )
-
-    save_dataset(
-        "datasets/processed/soybean_testing.csv",
-        soybean_attributes,
-        soybean_test
-    )
-
-    print("\n========== DATASET SPLITTING ==========")
-
-    print("\nWEATHER")
-    print("Total records:", len(weather_data))
-    print("Training records:", len(weather_train))
-    print("Testing records:", len(weather_test))
-
-    print("\nSOYBEAN")
-    print("Total records:", len(soybean_data))
-    print("Training records:", len(soybean_train))
-    print("Testing records:", len(soybean_test))
-
-    print("\nDatasets saved successfully!")
-
-    print("\n========== ENTROPY TEST ==========")
-
-    weather_entropy = calculate_entropy(weather_train)
-
-    soybean_entropy = calculate_entropy(soybean_train)
-
-    print("Weather training entropy:", weather_entropy)
-    print("Soybean training entropy:", soybean_entropy)
-
-    print("\n========== INFORMATION GAIN TEST ==========")
-
-    for index, attribute in enumerate(weather_attributes[:-1]):
-        gain = calculate_information_gain(
-            weather_train,
-            index
-        )
-
-        print(attribute, ":", gain)
-
-    print("\n========== BEST ATTRIBUTE TEST ==========")
-
-    weather_feature_indices = list(range(len(weather_attributes) - 1))
-
-    best_index, best_gain = select_best_attribute(
-        weather_train,
-        weather_feature_indices
-    )
-
-    print("Best attribute:", weather_attributes[best_index])
-    print("Information Gain:", best_gain)
-
-    print("\n========== DECISION TREE BUILDING ==========")
-
-    weather_feature_indices = list(
-        range(len(weather_attributes) - 1)
-    )
-
-    weather_tree = build_tree(
-        weather_train,
-        weather_feature_indices
-    )
-
-    pprint(weather_tree)
-
-    print("\n========== PREDICTION TEST ==========")
-
-    # Selectam prima inregistrare din testing set
-    sample = weather_test[0]
-
-    # Clasa reala
-    actual_class = sample[-1]
-
-    # Clasa prezisa
-    predicted_class = predict(weather_tree, sample)
-
-    print("Sample:", sample)
-    print("Actual class:", actual_class)
-    print("Predicted class:", predicted_class)
-
-    print("\n==========  WHEATHER MODEL EVALUATION ==========")
-
-    weather_accuracy = calculate_accuracy(
-        weather_tree,
-        weather_test
-    )
-
-    print("Weather accuracy:", weather_accuracy)
-    print("Weather accuracy (%):", weather_accuracy * 100)
-
-    print("\n========== SOYBEAN MODEL EVALUATION ==========")
-
-    # Selectam atributele de intrare
-    soybean_feature_indices = list(
-        range(len(soybean_attributes) - 1)
-    )
-
-    # Construim arborele folosind training set
-    soybean_tree = build_tree(
-        soybean_train,
-        soybean_feature_indices
-    )
-
-    # Evaluam arborele folosind testing set
-    soybean_accuracy = calculate_accuracy(
-        soybean_tree,
-        soybean_test
-    )
-
-    print("Testing records:", len(soybean_test))
-    print("Soybean accuracy:", soybean_accuracy)
-    print("Soybean accuracy (%):", soybean_accuracy * 100)
-
-
-display_dataset_info(
-    "Weather",
-    weather_attributes,
-    weather_data
-)
-
-display_dataset_info(
-    "Soybean",
-    soybean_attributes,
-    soybean_data
-)
