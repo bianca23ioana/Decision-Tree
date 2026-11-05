@@ -185,4 +185,31 @@ def predict(tree, sample):
     return tree["default"]
 
 
+def calculate_accuracy(tree, testing_data, target_index=-1):
+
+    if not testing_data:
+        return 0.0
+
+    correct_predictions = 0
+
+    # clasific fiecare inregistrare din testing set
+    for sample in testing_data:
+
+        # extrag clasa reala
+        actual_class = sample[target_index]
+
+        # determin clasa prezisa de arbore
+        predicted_class = predict(tree, sample)
+
+        # verific daca predictia este corecta
+        if predicted_class == actual_class:
+            correct_predictions += 1
+
+    # calculez accuracy
+    accuracy = correct_predictions / len(testing_data)
+
+    return accuracy
+
+
+
 

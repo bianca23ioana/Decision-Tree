@@ -2,7 +2,7 @@ from arff_reader import load_arff
 from arff_reader import load_arff_with_types
 from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
 import os
-from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree, predict
+from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree, predict, calculate_accuracy
 from pprint import pprint
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
@@ -170,6 +170,39 @@ def display_dataset_info(name, attributes, data):
     print("Sample:", sample)
     print("Actual class:", actual_class)
     print("Predicted class:", predicted_class)
+
+    print("\n==========  WHEATHER MODEL EVALUATION ==========")
+
+    weather_accuracy = calculate_accuracy(
+        weather_tree,
+        weather_test
+    )
+
+    print("Weather accuracy:", weather_accuracy)
+    print("Weather accuracy (%):", weather_accuracy * 100)
+
+    print("\n========== SOYBEAN MODEL EVALUATION ==========")
+
+    # Selectam atributele de intrare
+    soybean_feature_indices = list(
+        range(len(soybean_attributes) - 1)
+    )
+
+    # Construim arborele folosind training set
+    soybean_tree = build_tree(
+        soybean_train,
+        soybean_feature_indices
+    )
+
+    # Evaluam arborele folosind testing set
+    soybean_accuracy = calculate_accuracy(
+        soybean_tree,
+        soybean_test
+    )
+
+    print("Testing records:", len(soybean_test))
+    print("Soybean accuracy:", soybean_accuracy)
+    print("Soybean accuracy (%):", soybean_accuracy * 100)
 
 
 display_dataset_info(
