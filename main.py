@@ -1,4 +1,5 @@
 from arff_reader import load_arff
+from arff_reader import load_arff_with_types
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
@@ -22,6 +23,24 @@ def display_dataset_info(name, attributes, data):
         print(row)
 
     print("\nLast attribute (target class):", attributes[-1])
+
+    weather_attributes, weather_types, weather_data = load_arff_with_types(
+        "datasets/weather.nominal.arff"
+    )
+
+    soybean_attributes, soybean_types, soybean_data = load_arff_with_types(
+        "datasets/soybean_modify.arff"
+    )
+
+    print("\nWEATHER ATTRIBUTE TYPES:")
+
+    for attribute, attribute_type in zip(weather_attributes, weather_types):
+        print(attribute, ":", attribute_type)
+
+    print("\nSOYBEAN ATTRIBUTE TYPES:")
+
+    for attribute, attribute_type in zip(soybean_attributes, soybean_types):
+        print(attribute, ":", attribute_type)
 
 display_dataset_info(
     "Weather",
