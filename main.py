@@ -1,5 +1,6 @@
 from arff_reader import load_arff
 from arff_reader import load_arff_with_types
+from preprocessing import discretize_numeric_attributes
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
@@ -32,15 +33,33 @@ def display_dataset_info(name, attributes, data):
         "datasets/soybean_modify.arff"
     )
 
-    print("\nWEATHER ATTRIBUTE TYPES:")
+    weather_processed_data, weather_numeric_attributes = (
+        discretize_numeric_attributes(
+            weather_attributes,
+            weather_types,
+            weather_data
+        )
+    )
 
-    for attribute, attribute_type in zip(weather_attributes, weather_types):
-        print(attribute, ":", attribute_type)
+    soybean_processed_data, soybean_numeric_attributes = (
+        discretize_numeric_attributes(
+            soybean_attributes,
+            soybean_types,
+            soybean_data
+        )
+    )
 
-    print("\nSOYBEAN ATTRIBUTE TYPES:")
+    print("\n========== DISCRETIZATION RESULTS ==========")
 
-    for attribute, attribute_type in zip(soybean_attributes, soybean_types):
-        print(attribute, ":", attribute_type)
+    print("\nWEATHER:")
+    print("Numeric attributes:", weather_numeric_attributes)
+    print("Original first row:", weather_data[0])
+    print("Processed first row:", weather_processed_data[0])
+
+    print("\nSOYBEAN:")
+    print("Numeric attributes:", soybean_numeric_attributes)
+    print("Original first row:", soybean_data[0])
+    print("Processed first row:", soybean_processed_data[0])
 
 display_dataset_info(
     "Weather",
