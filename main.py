@@ -1,10 +1,13 @@
 from arff_reader import load_arff
 from arff_reader import load_arff_with_types
-from preprocessing import discretize_numeric_attributes
+from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
+import os
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
 soybean_attributes, soybean_data = load_arff("datasets/soybean_modify.arff")
+
+os.makedirs("datasets/processed", exist_ok=True)
 
 def display_dataset_info(name, attributes, data):
 
@@ -60,6 +63,53 @@ def display_dataset_info(name, attributes, data):
     print("Numeric attributes:", soybean_numeric_attributes)
     print("Original first row:", soybean_data[0])
     print("Processed first row:", soybean_processed_data[0])
+
+    weather_train, weather_test = split_dataset(
+        weather_processed_data
+    )
+
+    save_dataset(
+        "datasets/processed/weather_training.csv",
+        weather_attributes,
+        weather_train
+    )
+
+    save_dataset(
+        "datasets/processed/weather_testing.csv",
+        weather_attributes,
+        weather_test
+    )
+
+    soybean_train, soybean_test = split_dataset(
+        soybean_processed_data
+    )
+
+    save_dataset(
+        "datasets/processed/soybean_training.csv",
+        soybean_attributes,
+        soybean_train
+    )
+
+    save_dataset(
+        "datasets/processed/soybean_testing.csv",
+        soybean_attributes,
+        soybean_test
+    )
+
+    print("\n========== DATASET SPLITTING ==========")
+
+    print("\nWEATHER")
+    print("Total records:", len(weather_data))
+    print("Training records:", len(weather_train))
+    print("Testing records:", len(weather_test))
+
+    print("\nSOYBEAN")
+    print("Total records:", len(soybean_data))
+    print("Training records:", len(soybean_train))
+    print("Testing records:", len(soybean_test))
+
+    print("\nDatasets saved successfully!")
+
 
 display_dataset_info(
     "Weather",

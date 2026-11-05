@@ -1,7 +1,7 @@
+import random
+import csv
 
-def discretize_numeric_attributes(attributes, attribute_types, data,
-                                  target_index=-1):
-
+def discretize_numeric_attributes(attributes, attribute_types, data, target_index=-1):
     # lucrez pe copii
     processed_data = [row.copy() for row in data]
 
@@ -75,3 +75,53 @@ def discretize_numeric_attributes(attributes, attribute_types, data,
                     row[column_index] = 'high'
 
     return processed_data, numeric_attributes
+
+
+def split_dataset(data, train_ratio=0.7, seed=42):
+
+    random_generator = random.Random(seed)
+
+    # grupez inregistrarile dupa clasa tinta
+    grouped_data = {}
+
+    for row in data:
+
+        target_class = row[-1]
+
+        if target_class not in grouped_data:
+            grouped_data[target_class] = []
+
+        grouped_data[target_class].append(row)
+
+    training_set = []
+    testing_set = []
+
+    for group in grouped_data.values():
+        random_generator.shuffle(group)
+
+        if len(group) == 1:
+            train_size = 1
+
+        else:
+            train_size = round(len(group) * train_ratio)
+
+            train_size = max(1, min(len(group) - 1, train_size))
+
+        training_set.extend(group[:train_size])
+        testing_set.extend(group[train_size:])
+
+    random_generator.shuffle(training_set)
+    random_generator.shuffle(testing_set)
+
+    return training_set, testing_set
+
+
+def save_dataset(file_path, attributes, data):
+
+    with open(file_path, 'w', newline='', encoding='utf-8') as f:
+
+        writer = csv.writer(f)
+
+        writer.writerow(attributes)
+        writer.writerows(data)
+
