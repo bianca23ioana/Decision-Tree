@@ -57,3 +57,25 @@ def calculate_information_gain(data, attribute_index, target_index=-1):
     information_gain = parent_entropy - weighted_entropy
 
     return information_gain
+
+
+def select_best_attribute(data, attribute_indices, target_index=-1):
+
+    best_attribute_index = None
+    best_gain = -1
+
+    for attribute_index in attribute_indices:
+
+        gain = calculate_information_gain(
+            data,
+            attribute_index,
+            target_index
+        )
+
+        if gain > best_gain:
+
+            best_gain = gain
+            best_attribute_index = attribute_index
+
+    return best_attribute_index, best_gain
+
