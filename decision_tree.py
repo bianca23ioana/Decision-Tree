@@ -162,3 +162,27 @@ def build_tree(data, attribute_indices, target_index=-1):
     }
 
 
+def predict(tree, sample):
+    if tree["type"] == "leaf":
+        return tree["class"]
+
+    # obtin indexul atributului din nodul curent
+    attribute_index = tree["attribute"]
+
+    # citesc valoarea atributului din inregistrare
+    attribute_value = sample[attribute_index]
+
+    # verific daca exista o ramura pentru valoarea respectiva
+    if attribute_value in tree["branches"]:
+
+        # continui parcurgerea arborelui
+        return predict(
+            tree["branches"][attribute_value],
+            sample
+        )
+
+    # daca valoarea nu exista, returnez clasa majoritara
+    return tree["default"]
+
+
+

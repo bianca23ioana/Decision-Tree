@@ -2,7 +2,7 @@ from arff_reader import load_arff
 from arff_reader import load_arff_with_types
 from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
 import os
-from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree
+from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree, predict
 from pprint import pprint
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
@@ -155,6 +155,21 @@ def display_dataset_info(name, attributes, data):
     )
 
     pprint(weather_tree)
+
+    print("\n========== PREDICTION TEST ==========")
+
+    # Selectam prima inregistrare din testing set
+    sample = weather_test[0]
+
+    # Clasa reala
+    actual_class = sample[-1]
+
+    # Clasa prezisa
+    predicted_class = predict(weather_tree, sample)
+
+    print("Sample:", sample)
+    print("Actual class:", actual_class)
+    print("Predicted class:", predicted_class)
 
 
 display_dataset_info(
