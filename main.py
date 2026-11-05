@@ -2,7 +2,8 @@ from arff_reader import load_arff
 from arff_reader import load_arff_with_types
 from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
 import os
-from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute
+from decision_tree import calculate_entropy, calculate_information_gain, select_best_attribute, build_tree
+from pprint import pprint
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
@@ -141,6 +142,19 @@ def display_dataset_info(name, attributes, data):
 
     print("Best attribute:", weather_attributes[best_index])
     print("Information Gain:", best_gain)
+
+    print("\n========== DECISION TREE BUILDING ==========")
+
+    weather_feature_indices = list(
+        range(len(weather_attributes) - 1)
+    )
+
+    weather_tree = build_tree(
+        weather_train,
+        weather_feature_indices
+    )
+
+    pprint(weather_tree)
 
 
 display_dataset_info(

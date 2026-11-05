@@ -79,3 +79,86 @@ def select_best_attribute(data, attribute_indices, target_index=-1):
 
     return best_attribute_index, best_gain
 
+
+def build_tree(data, attribute_indices, target_index=-1):
+
+    if not data:
+        return None
+
+    # numar aparitiile fiecarei clase
+    class_counts = Counter(
+        row[target_index] for row in data
+    )
+
+    # verific daca toate inregistrarile au aceeasi clasa
+    if len(class_counts) == 1:
+
+        return {
+            "type": "leaf",
+            "class": next(iter(class_counts))
+        }
+
+    # determin clasa majoritara
+    majority_class = class_counts.most_common(1)[0][0]
+
+    # verific daca mai am atribute disponibile
+    if not attribute_indices:
+
+        return {
+            "type": "leaf",
+            "class": majority_class
+        }
+
+    # selectez cel mai bun atribut
+    best_attribute_index, best_gain = select_best_attribute(
+        data,
+        attribute_indices,
+        target_index
+    )
+
+    # verific daca mai pot obtine o imbunatatire
+    if best_attribute_index is None or best_gain <= 0:
+
+        return {
+            "type": "leaf",
+            "class": majority_class
+        }
+
+    # grupez inregistrarile dupa valorile atributului ales
+    groups = {}
+
+    for row in data:
+
+        attribute_value = row[best_attribute_index]
+
+        if attribute_value not in groups:
+            groups[attribute_value] = []
+
+        groups[attribute_value].append(row)
+
+    # elimin atributul deja utilizat
+    remaining_attributes = [
+        index for index in attribute_indices
+        if index != best_attribute_index
+    ]
+
+    # construiesc recursiv ramurile arborelui
+    branches = {}
+
+    for attribute_value, group in groups.items():
+
+        branches[attribute_value] = build_tree(
+            group,
+            remaining_attributes,
+            target_index
+        )
+
+    # returnez nodul curent
+    return {
+        "type": "node",
+        "attribute": best_attribute_index,
+        "branches": branches,
+        "default": majority_class
+    }
+
+
