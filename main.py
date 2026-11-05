@@ -2,6 +2,7 @@ from arff_reader import load_arff
 from arff_reader import load_arff_with_types
 from preprocessing import discretize_numeric_attributes, split_dataset, save_dataset
 import os
+from decision_tree import calculate_entropy
 
 weather_attributes, weather_data = load_arff("datasets/weather.nominal.arff")
 
@@ -109,6 +110,15 @@ def display_dataset_info(name, attributes, data):
     print("Testing records:", len(soybean_test))
 
     print("\nDatasets saved successfully!")
+
+    print("\n========== ENTROPY TEST ==========")
+
+    weather_entropy = calculate_entropy(weather_train)
+
+    soybean_entropy = calculate_entropy(soybean_train)
+
+    print("Weather training entropy:", weather_entropy)
+    print("Soybean training entropy:", soybean_entropy)
 
 
 display_dataset_info(
